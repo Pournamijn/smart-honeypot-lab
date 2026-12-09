@@ -1,0 +1,18 @@
+filebeat.inputs:
+  - type: filestream
+    id: cowrie-json
+    paths:
+      - /cowrie-logs/cowrie.json
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+
+setup.ilm.enabled: false
+setup.template.name: "cowrie"
+setup.template.pattern: "cowrie-*"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "cowrie-%{+yyyy.MM.dd}"
