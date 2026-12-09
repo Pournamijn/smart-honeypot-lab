@@ -11,6 +11,21 @@ Usage:
   add --apply  to really create firewall rules (needs admin/root).
                Without it, the block command is only printed and saved.
 """
+
+# ============================ INNOVATION ============================
+# Cowrie only records attacker activity. This analyzer adds a decision
+# layer on top of it, in four parts:
+#   1. Classification: each event is labelled PORT_SCAN, BRUTE_FORCE,
+#      COMPROMISE or MALWARE_DOWNLOAD (see handle()).
+#   2. Weighted strikes: attacks add strikes, and malware counts double
+#      (MALWARE_WEIGHT). An IP is blocked at BLOCK_STRIKES (see strike()).
+#   3. Automated response: block() adds a firewall rule (netsh on Windows,
+#      iptables on Linux). Rules are only printed unless --apply is given.
+#   4. Visualisation: write_map() places every attacker on a Leaflet map
+#      with their attack types and block status.
+# All thresholds are in the SETTINGS block below, so detection can be tuned
+# without changing the logic.
+# ====================================================================
 import argparse
 import ipaddress
 import json
